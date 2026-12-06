@@ -1,32 +1,21 @@
-# React + TypeScript + Vite
+# Ayush — Developer Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Personal full-stack engineering portfolio built with **React**, **TypeScript**, **Tailwind CSS v4**, **Vite**, **GSAP**, **Motion**, and **Lenis**.
 
-Currently, two official plugins are available:
+## Highlights
+- **Cinematic Preloader** with an animated waving character and GSAP-driven loading counter.
+- **OS-Aware Command Palette** with live Aurora theme switching (Obsidian Violet, Emerald Matrix, Solar Amber, Arctic Cyan).
+- **60 FPS Constellation Canvas** that reacts magnetically to cursor movement and syncs with the active theme.
+- **Flagship Projects Showcase** featuring 3D perspective tilt cards, category filtering, and expandable case study modals for **Tulsi & Clay**, **AlphaDesk**, **VeloRide**, and **GreenCart**.
+- **Floating Quick-Action Dock** with live IST clock, theme cycler, and circular scroll-progress Back-to-Top ring.
+- **Validated Contact Flow** using React Hook Form, Zod, Web3Forms direct delivery, Gmail compose, and mailto fallback.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Local Development
 
-## React Compiler
+    npm install
+    cp .env.example .env
+    npm run dev
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Build Verification
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+    npx tsc --noEmit && npm run build

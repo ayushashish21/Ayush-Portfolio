@@ -8,10 +8,12 @@ import { CustomCursor } from './components/CustomCursor';
 import { Navbar, type SectionId } from './components/Navbar';
 import { Preloader } from './components/Preloader';
 import { CommandPalette } from './components/CommandPalette';
+import { FloatingDock } from './components/FloatingDock';
 import { Hero } from './sections/Hero';
 import { AboutBento } from './sections/AboutBento';
 import { Projects } from './sections/Projects';
 import { Journey } from './sections/Journey';
+import { Faq } from './sections/Faq';
 import { Contact } from './sections/Contact';
 
 export default function App() {
@@ -62,6 +64,10 @@ export default function App() {
         auroraTheme={auroraTheme}
         onChangeTheme={setAuroraTheme}
       />
+      <FloatingDock
+        auroraTheme={auroraTheme}
+        onChangeTheme={setAuroraTheme}
+      />
 
       <Toaster
         position="bottom-right"
@@ -76,6 +82,7 @@ export default function App() {
         <AboutBento onVisible={setActiveSection} />
         <Projects onVisible={setActiveSection} />
         <Journey onVisible={setActiveSection} />
+        <Faq />
         <Contact onVisible={setActiveSection} />
       </main>
     </SmoothScroll>
