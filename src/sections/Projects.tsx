@@ -210,7 +210,7 @@ export function Projects({ onVisible }: ProjectsProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActiveProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+            data-lenis-prevent className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -218,7 +218,7 @@ export function Projects({ onVisible }: ProjectsProps) {
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-strong gradient-border relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6 shadow-2xl sm:p-8"
+              className="glass-strong gradient-border relative max-h-[88vh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-3xl p-6 shadow-2xl sm:p-8"
             >
               <button
                 type="button"

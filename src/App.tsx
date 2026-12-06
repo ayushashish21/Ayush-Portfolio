@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { SmoothScroll } from './components/SmoothScroll';
-import { AuroraBackground } from './components/AuroraBackground';
+import { AuroraBackground, type AuroraTheme } from './components/AuroraBackground';
 import { ScrollProgress } from './components/ScrollProgress';
 import { CustomCursor } from './components/CustomCursor';
 import { Navbar, type SectionId } from './components/Navbar';
 import { Preloader } from './components/Preloader';
+import { CommandPalette } from './components/CommandPalette';
 import { Hero } from './sections/Hero';
 import { AboutBento } from './sections/AboutBento';
 import { Projects } from './sections/Projects';
@@ -14,14 +15,51 @@ import { Contact } from './sections/Contact';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<SectionId>('home');
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [auroraTheme, setAuroraTheme] = useState<AuroraTheme>(() => {
+    const saved = window.localStorage.getItem('aurora-theme');
+    if (
+      saved === 'violet' ||
+      saved === 'emerald' ||
+      saved === 'amber' ||
+      saved === 'cyan'
+    ) {
+      return saved;
+    }
+    return 'violet';
+  });
+
+  useEffect(() => {
+    window.localStorage.setItem('aurora-theme', auroraTheme);
+  }, [auroraTheme]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
     <SmoothScroll>
       <Preloader />
-      <AuroraBackground />
+      <AuroraBackground theme={auroraTheme} />
       <ScrollProgress />
       <CustomCursor />
-      <Navbar activeSection={activeSection} />
+      <Navbar
+        activeSection={activeSection}
+        onOpenCommand={() => setCommandOpen(true)}
+      />
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        auroraTheme={auroraTheme}
+        onChangeTheme={setAuroraTheme}
+      />
 
       <Toaster
         position="bottom-right"

@@ -36,3 +36,16 @@ export function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+export function WindowsIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M3 4.5L10.8 3.4V11.2H3V4.5ZM12.2 3.2L21 2V11.2H12.2V3.2ZM3 12.8H10.8V20.6L3 19.5V12.8ZM12.2 12.8H21V22L12.2 20.8V12.8Z" />
+    </svg>
+  );
+}

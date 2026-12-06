@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Command, Menu, Search, X } from 'lucide-react';
 import { Magnetic } from './Magnetic';
+import { WindowsIcon } from './BrandIcons';
+import { usePlatform } from '../hooks/usePlatform';
 import { cn } from '../lib/utils';
 
 export type SectionId = 'home' | 'about' | 'projects' | 'journey' | 'contact';
@@ -16,11 +18,13 @@ const NAV_ITEMS: { id: SectionId; label: string }[] = [
 
 interface NavbarProps {
   activeSection: SectionId;
+  onOpenCommand: () => void;
 }
 
-export function Navbar({ activeSection }: NavbarProps) {
+export function Navbar({ activeSection, onOpenCommand }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const platform = usePlatform();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -61,7 +65,7 @@ export function Navbar({ activeSection }: NavbarProps) {
           <button
             type="button"
             onClick={() => scrollToSection('home')}
-            className="group flex items-center gap-2.5 rounded-full pl-1 pr-2 py-0.5 text-left"
+            className="group flex items-center gap-2.5 rounded-full py-0.5 pr-2 pl-1 text-left cursor-pointer"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-sky-500 font-display text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition-transform duration-300 group-hover:scale-105">
               A
@@ -81,7 +85,7 @@ export function Navbar({ activeSection }: NavbarProps) {
                     type="button"
                     onClick={() => scrollToSection(item.id)}
                     className={cn(
-                      'relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-200',
+                      'relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-200 cursor-pointer',
                       isActive
                         ? 'text-white'
                         : 'text-zinc-400 hover:text-zinc-100'
@@ -105,13 +109,52 @@ export function Navbar({ activeSection }: NavbarProps) {
             })}
           </ul>
 
-          {/* Desktop CTA + Mobile Toggle */}
+          {/* OS-Aware Command Trigger + Desktop CTA + Mobile Toggle */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenCommand}
+              title={
+                platform === 'mac'
+                  ? 'Command Palette (⌘K)'
+                  : platform === 'windows'
+                    ? 'Command Palette (Ctrl + K)'
+                    : 'Quick Search'
+              }
+              aria-label="Open Command Palette"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-[11px] text-zinc-300 transition hover:border-violet-400/40 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              {platform === 'mac' && (
+                <>
+                  <Command className="h-3 w-3 text-violet-400" />
+                  <span>K</span>
+                </>
+              )}
+              {platform === 'windows' && (
+                <>
+                  <WindowsIcon className="h-3 w-3 text-violet-400" />
+                  <span>K</span>
+                </>
+              )}
+              {(platform === 'ios' || platform === 'android') && (
+                <>
+                  <Search className="h-3.5 w-3.5 text-violet-400" />
+                  <span>Menu</span>
+                </>
+              )}
+              {platform === 'other' && (
+                <>
+                  <span className="text-violet-400">Ctrl</span>
+                  <span>K</span>
+                </>
+              )}
+            </button>
+
             <Magnetic strength={0.25} className="hidden md:inline-block">
               <button
                 type="button"
                 onClick={() => scrollToSection('contact')}
-                className="group inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-zinc-950 transition-all hover:bg-violet-100 hover:shadow-[0_0_20px_rgba(139,92,246,0.4)]"
+                className="group inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-zinc-950 transition-all hover:bg-violet-100 hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] cursor-pointer"
               >
                 Let&apos;s Talk
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -122,7 +165,7 @@ export function Navbar({ activeSection }: NavbarProps) {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle Menu"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-200 transition hover:bg-white/10 md:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-200 transition hover:bg-white/10 md:hidden cursor-pointer"
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
