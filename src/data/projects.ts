@@ -37,6 +37,7 @@ export const PROJECTS: Project[] = [
     ],
     stack: ['React', 'Node.js', 'Express', 'MongoDB Atlas', 'Socket.IO', 'Razorpay'],
     githubUrl: 'https://github.com/ayushashish21/Tulsi-and-Clay',
+    liveUrl: 'https://tulsi-and-clay.vercel.app/',
     metrics: [
       { label: 'Views', value: '3 Role Dashboards' },
       { label: 'Sync', value: 'Live Socket.IO' },
@@ -62,6 +63,7 @@ export const PROJECTS: Project[] = [
     ],
     stack: ['React', 'Vite', 'Tailwind CSS', 'TypeScript', 'Auth Gating'],
     githubUrl: 'https://github.com/ayushashish21/AlphaDesk',
+    liveUrl: 'https://alpha-desk-red.vercel.app/',
     metrics: [
       { label: 'Currency', value: 'INR Native' },
       { label: 'Layout', value: 'Split Scroll UI' },
@@ -87,6 +89,7 @@ export const PROJECTS: Project[] = [
     ],
     stack: ['React', 'Vite', 'Node.js', 'Express', 'MongoDB', 'Socket.IO', 'Mapbox', 'Razorpay'],
     githubUrl: 'https://github.com/ayushashish21/VeloRide',
+    liveUrl: 'https://veloride-app.vercel.app/',
     metrics: [
       { label: 'Mapping', value: 'Mapbox API' },
       { label: 'Matching', value: 'Real-Time Socket' },
@@ -112,6 +115,7 @@ export const PROJECTS: Project[] = [
     ],
     stack: ['React', 'Vite', 'Node.js', 'Express', 'MongoDB Atlas', 'Razorpay'],
     githubUrl: 'https://github.com/ayushashish21/greencart',
+    liveUrl: 'https://greencart-xi-one.vercel.app/',
     metrics: [
       { label: 'Database', value: 'MongoDB Atlas' },
       { label: 'Checkout', value: 'Verified Razorpay' },
