@@ -59,7 +59,7 @@ export function Preloader() {
     };
   }, []);
 
-  const showGreeting = progress >= 20;
+  const showGreeting = progress >= 12;
   const statusLabel =
     progress < 40
       ? 'Initializing Workspace'
@@ -116,17 +116,64 @@ export function Preloader() {
                 className="pointer-events-none absolute -inset-7 rounded-full border border-dashed border-violet-400/20"
               />
 
-              {/* Speech pill */}
+              {/* High-Energy Glowing "Hi!" Speech Pill */}
               <AnimatePresence>
                 {showGreeting && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.85 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-                    className="glass mb-3 rounded-full px-4 py-1 font-mono text-xs font-medium text-violet-200 shadow-lg"
+                    initial={{ opacity: 0, y: 16, scale: 0.65, rotate: -8 }}
+                    animate={{
+                      opacity: 1,
+                      y: [0, -4, 0],
+                      scale: 1,
+                      rotate: [-3, 3, -3],
+                    }}
+                    exit={{ opacity: 0, scale: 0.8, y: -6 }}
+                    transition={{
+                      opacity: { duration: 0.25 },
+                      scale: { type: 'spring', stiffness: 420, damping: 18 },
+                      y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' },
+                      rotate: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' },
+                    }}
+                    className="relative mb-4"
                   >
-                    Hi!
+                    {/* Pulsing Neon Aura */}
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{ opacity: [0.45, 0.9, 0.45], scale: [0.96, 1.08, 0.96] }}
+                      transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                      className="pointer-events-none absolute -inset-1 rounded-full bg-linear-to-r from-violet-500 via-sky-400 to-emerald-400 blur-md"
+                    />
+
+                    {/* Pill Body with Sweeping Shimmer */}
+                    <div className="relative overflow-hidden rounded-full border border-white/25 bg-[#12121c]/90 px-4 py-1.5 shadow-[0_0_24px_rgba(139,92,246,0.45)] backdrop-blur-xl">
+                      <motion.span
+                        aria-hidden="true"
+                        animate={{ x: ['-140%', '220%'] }}
+                        transition={{
+                          duration: 1.4,
+                          repeat: Infinity,
+                          repeatDelay: 0.4,
+                          ease: 'easeInOut',
+                        }}
+                        className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-20 bg-linear-to-r from-transparent via-white/30 to-transparent"
+                      />
+
+                      <span className="relative z-10 flex items-center gap-2 font-display text-sm font-bold tracking-wide">
+                        <span className="relative flex h-2 w-2">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                        </span>
+                        <span className="bg-linear-to-r from-white via-violet-200 to-sky-300 bg-clip-text text-transparent">
+                          Hi there!
+                        </span>
+                      </span>
+                    </div>
+
+                    {/* Speech Bubble Pointer */}
+                    <div
+                      aria-hidden="true"
+                      className="mx-auto -mt-1.5 h-3 w-3 rotate-45 border-r border-b border-white/25 bg-[#12121c]"
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>

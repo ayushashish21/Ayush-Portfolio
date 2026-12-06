@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { SmoothScroll } from './components/SmoothScroll';
 import { AuroraBackground, type AuroraTheme } from './components/AuroraBackground';
+import { ConstellationCanvas } from './components/ConstellationCanvas';
 import { ScrollProgress } from './components/ScrollProgress';
 import { CustomCursor } from './components/CustomCursor';
 import { Navbar, type SectionId } from './components/Navbar';
@@ -48,6 +49,7 @@ export default function App() {
     <SmoothScroll>
       <Preloader />
       <AuroraBackground theme={auroraTheme} />
+      <ConstellationCanvas theme={auroraTheme} />
       <ScrollProgress />
       <CustomCursor />
       <Navbar
