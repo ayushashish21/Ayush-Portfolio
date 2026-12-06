@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useInView } from 'react-intersection-observer';
-import { ArrowUpRight, CheckCircle2, Layers, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Globe, Layers, X } from 'lucide-react';
 import { PROJECTS, type Project, type ProjectCategory } from '../data/projects';
 import { TiltCard } from '../components/TiltCard';
 import { GitHubIcon } from '../components/BrandIcons';
@@ -18,7 +18,7 @@ export function Projects({ onVisible }: ProjectsProps) {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  const { ref, inView } = useInView({ threshold: 0.2 });
+  const { ref, inView } = useInView({ threshold: 0.15 });
 
   useEffect(() => {
     if (inView) onVisible('projects');
@@ -51,10 +51,10 @@ export function Projects({ onVisible }: ProjectsProps) {
         {/* Header + Filter Pills */}
         <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.65 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45 }}
             className="max-w-2xl"
           >
             <p className="font-mono text-xs tracking-[0.25em] text-violet-400 uppercase">
@@ -98,92 +98,103 @@ export function Projects({ onVisible }: ProjectsProps) {
           </div>
         </div>
 
-        {/* Projects Grid */}
-        <motion.div layout className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((project, idx) => (
-              <motion.div
-                key={project.id}
-                layout
-                initial={{ opacity: 0, y: 28 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.45, delay: idx * 0.06 }}
-              >
-                <TiltCard className="flex h-full flex-col justify-between">
-                  {/* Bespoke Visual Preview Header */}
-                  <div
-                    className={cn(
-                      'relative overflow-hidden border-b border-white/8 bg-linear-to-br p-6 sm:p-7',
-                      project.accentFrom,
-                      project.accentTo
-                    )}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1 font-mono text-[11px] text-zinc-200 backdrop-blur-md">
-                        {project.badgeText}
-                      </span>
-                      <span className="font-mono text-xs text-zinc-300/80">
-                        {project.year}
-                      </span>
-                    </div>
+        {/* Projects Grid (No heavy layout thrashing on mobile) */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {filtered.map((project, idx) => (
+            <motion.div
+              key={project.id}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.15) }}
+            >
+              <TiltCard className="flex h-full flex-col justify-between">
+                {/* Bespoke Visual Preview Header */}
+                <div
+                  className={cn(
+                    'relative overflow-hidden border-b border-white/8 bg-linear-to-br p-6 sm:p-7',
+                    project.accentFrom,
+                    project.accentTo
+                  )}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[11px] text-zinc-200 md:bg-black/40 md:backdrop-blur-md">
+                      {project.badgeText}
+                    </span>
+                    <span className="font-mono text-xs text-zinc-300/80">
+                      {project.year}
+                    </span>
+                  </div>
 
-                    {/* Mini Metric Strip */}
-                    <div className="mt-6 grid grid-cols-3 gap-2.5">
-                      {project.metrics.map((m) => (
-                        <div
-                          key={m.label}
-                          className="rounded-2xl border border-white/10 bg-black/35 px-3 py-2.5 backdrop-blur-md"
+                  {/* Mini Metric Strip */}
+                  <div className="mt-6 grid grid-cols-3 gap-2.5">
+                    {project.metrics.map((m) => (
+                      <div
+                        key={m.label}
+                        className="rounded-2xl border border-white/10 bg-black/50 px-3 py-2.5 md:bg-black/35 md:backdrop-blur-md"
+                      >
+                        <p className="font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
+                          {m.label}
+                        </p>
+                        <p className="mt-1 truncate text-xs font-semibold text-zinc-100">
+                          {m.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Card Body */}
+                <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                  <div>
+                    <h3 className="font-display text-2xl font-bold text-white">
+                      {project.title}
+                    </h3>
+                    <p className="mt-1 text-xs font-medium text-violet-300">
+                      {project.tagline}
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                      {project.summary}
+                    </p>
+
+                    {/* Tech Stack Pills */}
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {project.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 font-mono text-[11px] text-zinc-300"
                         >
-                          <p className="font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
-                            {m.label}
-                          </p>
-                          <p className="mt-1 truncate text-xs font-semibold text-zinc-100">
-                            {m.value}
-                          </p>
-                        </div>
+                          {tech}
+                        </span>
                       ))}
                     </div>
                   </div>
 
-                  {/* Card Body */}
-                  <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                    <div>
-                      <h3 className="font-display text-2xl font-bold text-white">
-                        {project.title}
-                      </h3>
-                      <p className="mt-1 text-xs font-medium text-violet-300">
-                        {project.tagline}
-                      </p>
-                      <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                        {project.summary}
-                      </p>
+                  {/* Actions */}
+                  <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveProject(project)}
+                      className="group inline-flex items-center gap-2 text-xs font-semibold text-white transition hover:text-violet-300 cursor-pointer"
+                    >
+                      <Layers className="h-4 w-4 text-violet-400" />
+                      <span>View Case Study</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </button>
 
-                      {/* Tech Stack Pills */}
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        {project.stack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 font-mono text-[11px] text-zinc-300"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="mt-7 flex items-center justify-between border-t border-white/8 pt-5">
-                      <button
-                        type="button"
-                        onClick={() => setActiveProject(project)}
-                        className="group inline-flex items-center gap-2 text-xs font-semibold text-white transition hover:text-violet-300 cursor-pointer"
-                      >
-                        <Layers className="h-4 w-4 text-violet-400" />
-                        <span>View Case Study</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </button>
-
+                    <div className="flex items-center gap-2">
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-100"
+                        >
+                          <Globe className="h-3.5 w-3.5" />
+                          <span>Live</span>
+                          <ArrowUpRight className="h-3 w-3" />
+                        </a>
+                      )}
                       <a
                         href={project.githubUrl}
                         target="_blank"
@@ -195,11 +206,11 @@ export function Projects({ onVisible }: ProjectsProps) {
                       </a>
                     </div>
                   </div>
-                </TiltCard>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+                </div>
+              </TiltCard>
+            </motion.div>
+          ))}
+        </div>
       </div>
 
       {/* Expandable Case Study Modal */}
@@ -210,7 +221,8 @@ export function Projects({ onVisible }: ProjectsProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActiveProject(null)}
-            data-lenis-prevent className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+            data-lenis-prevent
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -273,11 +285,28 @@ export function Projects({ onVisible }: ProjectsProps) {
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+                {activeProject.liveUrl && (
+                  <a
+                    href={activeProject.liveUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-100"
+                  >
+                    <Globe className="h-4 w-4" />
+                    <span>Open Live App</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                )}
                 <a
                   href={activeProject.githubUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-100"
+                  className={cn(
+                    'inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition',
+                    activeProject.liveUrl
+                      ? 'border border-white/15 bg-white/8 text-white hover:bg-white/15'
+                      : 'bg-white text-zinc-950 hover:bg-violet-100'
+                  )}
                 >
                   <GitHubIcon className="h-4 w-4" />
                   <span>View Repository on GitHub</span>

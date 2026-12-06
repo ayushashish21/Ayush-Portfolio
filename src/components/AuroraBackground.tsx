@@ -52,19 +52,19 @@ export function AuroraBackground({ theme }: AuroraBackgroundProps) {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* Primary aurora orb */}
+      {/* Primary aurora orb (static & lighter blur on mobile for 60 FPS) */}
       <div
-        className={`animate-aurora-1 absolute -top-36 left-1/4 h-130 w-130 rounded-full blur-[130px] transition-colors duration-700 ${palette.orb1}`}
+        className={`md:animate-aurora-1 absolute -top-36 left-1/4 h-72 w-72 rounded-full blur-[64px] transition-colors duration-700 md:h-130 md:w-130 md:blur-[130px] ${palette.orb1}`}
       />
 
       {/* Secondary aurora orb */}
       <div
-        className={`animate-aurora-2 absolute top-1/3 -right-28 h-120 w-120 rounded-full blur-[130px] transition-colors duration-700 ${palette.orb2}`}
+        className={`md:animate-aurora-2 absolute top-1/3 -right-28 h-64 w-64 rounded-full blur-[64px] transition-colors duration-700 md:h-120 md:w-120 md:blur-[130px] ${palette.orb2}`}
       />
 
-      {/* Bottom ambient glow */}
+      {/* Bottom ambient glow (desktop only) */}
       <div
-        className={`animate-aurora-1 absolute -bottom-44 left-1/3 h-115 w-115 rounded-full blur-[140px] transition-colors duration-700 ${palette.orb3}`}
+        className={`animate-aurora-1 absolute -bottom-44 left-1/3 hidden h-115 w-115 rounded-full blur-[140px] transition-colors duration-700 md:block ${palette.orb3}`}
       />
 
       {/* Subtle architectural grid */}
@@ -77,8 +77,8 @@ export function AuroraBackground({ theme }: AuroraBackgroundProps) {
         }}
       />
 
-      {/* Film grain texture */}
-      <div className="noise-overlay absolute inset-0 opacity-[0.04] mix-blend-overlay" />
+      {/* Film grain texture (desktop only to prevent mobile compositing lag) */}
+      <div className="noise-overlay absolute inset-0 hidden opacity-[0.04] mix-blend-overlay md:block" />
     </div>
   );
 }

@@ -33,7 +33,10 @@ export function ConstellationCanvas({ theme }: ConstellationCanvasProps) {
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    if (prefersReducedMotion) return;
+    const isTouchOrMobile =
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+
+    if (prefersReducedMotion || isTouchOrMobile) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -48,8 +51,7 @@ export function ConstellationCanvas({ theme }: ConstellationCanvasProps) {
     let particles: Particle[] = [];
 
     const createParticles = () => {
-      const isCompact = width < 768;
-      const count = isCompact ? 28 : Math.min(68, Math.floor((width * height) / 22000));
+      const count = Math.min(64, Math.floor((width * height) / 24000));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -98,7 +100,6 @@ export function ConstellationCanvas({ theme }: ConstellationCanvasProps) {
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // Gentle magnetic pull near cursor
         if (mouse.active) {
           const dx = mouse.x - p.x;
           const dy = mouse.y - p.y;
@@ -110,11 +111,9 @@ export function ConstellationCanvas({ theme }: ConstellationCanvasProps) {
           }
         }
 
-        // Velocity damping so motion stays calm and smooth
         p.vx *= 0.992;
         p.vy *= 0.992;
 
-        // Keep minimum drift alive
         const speed = Math.hypot(p.vx, p.vy);
         if (speed < 0.12) {
           p.vx += (Math.random() - 0.5) * 0.04;
@@ -127,19 +126,16 @@ export function ConstellationCanvas({ theme }: ConstellationCanvasProps) {
         p.x += p.vx;
         p.y += p.vy;
 
-        // Wrap softly around edges
         if (p.x < -10) p.x = width + 10;
         if (p.x > width + 10) p.x = -10;
         if (p.y < -10) p.y = height + 10;
         if (p.y > height + 10) p.y = -10;
 
-        // Draw node
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(${colors.node}, ${p.alpha})`;
         ctx.fill();
 
-        // Connect nearby nodes
         for (let j = i + 1; j < particles.length; j++) {
           const q = particles[j];
           const dx = p.x - q.x;
@@ -156,7 +152,6 @@ export function ConstellationCanvas({ theme }: ConstellationCanvasProps) {
           }
         }
 
-        // Connect node to cursor
         if (mouse.active) {
           const dx = p.x - mouse.x;
           const dy = p.y - mouse.y;
@@ -190,7 +185,7 @@ export function ConstellationCanvas({ theme }: ConstellationCanvasProps) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[1] opacity-80"
+      className="pointer-events-none fixed inset-0 z-[1] hidden opacity-80 md:block"
     />
   );
 }
