@@ -146,7 +146,7 @@
 }
 
 .animate-project-marquee {
-  animation: project-marquee 42s linear infinite;
+  animation: project-marquee 26s linear infinite;
   will-change: transform;
 }
 
