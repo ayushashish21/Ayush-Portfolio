@@ -37,7 +37,7 @@ export const PROJECTS: Project[] = [
     ],
     stack: ['React', 'TypeScript', 'Node.js', 'Express', 'MongoDB Vector Search', 'Gemini API', 'Docker'],
     githubUrl: 'https://github.com/ayushashish21/SourceLens',
-    liveUrl: 'https://sourcelens-2erk.onrender.com',
+    liveUrl: 'https://sourcelens-pi.vercel.app/',
     metrics: [
       { label: 'Engine', value: 'Atlas Vector RAG' },
       { label: 'Sources', value: 'PDFs & GitHub' },
