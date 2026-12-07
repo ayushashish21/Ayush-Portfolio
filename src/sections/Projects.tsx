@@ -1,22 +1,134 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useInView } from 'react-intersection-observer';
-import { ArrowUpRight, CheckCircle2, Globe, Layers, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Globe, Layers, Pause, Play, X } from 'lucide-react';
 import { PROJECTS, type Project, type ProjectCategory } from '../data/projects';
 import { TiltCard } from '../components/TiltCard';
 import { GitHubIcon } from '../components/BrandIcons';
 import type { SectionId } from '../components/Navbar';
 import { cn } from '../lib/utils';
 
-const CATEGORIES: ProjectCategory[] = ['All', 'Real-Time', 'FinTech', 'Commerce'];
+const CATEGORIES: ProjectCategory[] = ['All', 'AI / RAG', 'Real-Time', 'FinTech', 'Commerce'];
 
 interface ProjectsProps {
   onVisible: (id: SectionId) => void;
 }
 
+function ProjectCardContent({
+  project,
+  onOpenCaseStudy,
+}: {
+  project: Project;
+  onOpenCaseStudy: (project: Project) => void;
+}) {
+  return (
+    <TiltCard className="flex h-full flex-col justify-between transition-all duration-300 group-hover/card:border-violet-400/40 group-hover/card:shadow-[0_24px_60px_rgba(139,92,246,0.22)]">
+      {/* Bespoke Visual Preview Header */}
+      <div
+        className={cn(
+          'relative overflow-hidden border-b border-white/8 bg-linear-to-br p-6 sm:p-7',
+          project.accentFrom,
+          project.accentTo
+        )}
+      >
+        <div className="flex items-center justify-between">
+          <span className="rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[11px] text-zinc-200 md:bg-black/40 md:backdrop-blur-md">
+            {project.badgeText}
+          </span>
+          <span className="font-mono text-xs text-zinc-300/80">
+            {project.year}
+          </span>
+        </div>
+
+        {/* Mini Metric Strip */}
+        <div className="mt-6 grid grid-cols-3 gap-2.5">
+          {project.metrics.map((m) => (
+            <div
+              key={m.label}
+              className="rounded-2xl border border-white/10 bg-black/50 px-3 py-2.5 md:bg-black/35 md:backdrop-blur-md"
+            >
+              <p className="font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
+                {m.label}
+              </p>
+              <p className="mt-1 truncate text-xs font-semibold text-zinc-100">
+                {m.value}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+        <div>
+          <h3 className="font-display text-2xl font-bold text-white transition-colors duration-300 group-hover/card:text-violet-200">
+            {project.title}
+          </h3>
+          <p className="mt-1 text-xs font-medium text-violet-300">
+            {project.tagline}
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+            {project.summary}
+          </p>
+
+          {/* Tech Stack Pills */}
+          <div className="mt-5 flex flex-wrap gap-2">
+            {project.stack.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 font-mono text-[11px] text-zinc-300"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-5">
+          <button
+            type="button"
+            onClick={() => onOpenCaseStudy(project)}
+            className="group inline-flex items-center gap-2 text-xs font-semibold text-white transition hover:text-violet-300 cursor-pointer"
+          >
+            <Layers className="h-4 w-4 text-violet-400" />
+            <span>View Case Study</span>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </button>
+
+          <div className="flex items-center gap-2">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-100"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>Live</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
+            )}
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:bg-white/10"
+            >
+              <GitHubIcon className="h-3.5 w-3.5" />
+              <span>Code</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </TiltCard>
+  );
+}
+
 export function Projects({ onVisible }: ProjectsProps) {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
 
   const { ref, inView } = useInView({ threshold: 0.15 });
 
@@ -45,11 +157,13 @@ export function Projects({ onVisible }: ProjectsProps) {
       ? PROJECTS
       : PROJECTS.filter((p) => p.category === selectedCategory);
 
+  const useMarquee = selectedCategory === 'All' && filtered.length >= 3;
+
   return (
-    <section id="projects" ref={ref} className="relative px-6 py-24 sm:py-32">
-      <div className="mx-auto max-w-6xl">
+    <section id="projects" ref={ref} className="relative overflow-hidden py-24 sm:py-32">
+      <div className="mx-auto max-w-6xl px-6">
         {/* Header + Filter Pills */}
-        <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="mb-14 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -64,154 +178,116 @@ export function Projects({ onVisible }: ProjectsProps) {
               Flagship Full-Stack Systems
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
-              Four production-grade applications engineered end-to-end—covering
-              real-time WebSockets, financial trading ergonomics, live maps, and
-              verified Razorpay checkouts.
+              Five production-grade applications engineered end-to-end—covering
+              AI vector RAG, real-time WebSockets, financial trading ergonomics,
+              live maps, and verified Razorpay checkouts.
             </p>
           </motion.div>
 
-          {/* Animated Category Filters */}
-          <div className="glass inline-flex self-start rounded-full p-1">
-            {CATEGORIES.map((cat) => {
-              const isSelected = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={cn(
-                    'relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                    isSelected ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
-                  )}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="project-filter-pill"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-white/12 ring-1 ring-white/15"
-                    />
-                  )}
-                  {cat}
-                </button>
-              );
-            })}
+          {/* Animated Category Filters + Marquee Pause Toggle */}
+          <div className="flex flex-wrap items-center gap-2.5 self-start">
+            <div className="glass inline-flex flex-wrap rounded-full p-1">
+              {CATEGORIES.map((cat) => {
+                const isSelected = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat)}
+                    className={cn(
+                      'relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                      isSelected ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
+                    )}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="project-filter-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 -z-10 rounded-full bg-white/12 ring-1 ring-white/15"
+                      />
+                    )}
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+
+            {useMarquee && (
+              <button
+                type="button"
+                onClick={() => setIsPaused((prev) => !prev)}
+                title={isPaused ? 'Resume auto-scroll' : 'Pause auto-scroll'}
+                aria-label={isPaused ? 'Resume auto-scroll' : 'Pause auto-scroll'}
+                className="glass flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-zinc-300 transition hover:border-violet-400/40 hover:text-white cursor-pointer"
+              >
+                {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              </button>
+            )}
           </div>
         </div>
-
-        {/* Projects Grid (No heavy layout thrashing on mobile) */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {filtered.map((project, idx) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.15) }}
-            >
-              <TiltCard className="flex h-full flex-col justify-between">
-                {/* Bespoke Visual Preview Header */}
-                <div
-                  className={cn(
-                    'relative overflow-hidden border-b border-white/8 bg-linear-to-br p-6 sm:p-7',
-                    project.accentFrom,
-                    project.accentTo
-                  )}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[11px] text-zinc-200 md:bg-black/40 md:backdrop-blur-md">
-                      {project.badgeText}
-                    </span>
-                    <span className="font-mono text-xs text-zinc-300/80">
-                      {project.year}
-                    </span>
-                  </div>
-
-                  {/* Mini Metric Strip */}
-                  <div className="mt-6 grid grid-cols-3 gap-2.5">
-                    {project.metrics.map((m) => (
-                      <div
-                        key={m.label}
-                        className="rounded-2xl border border-white/10 bg-black/50 px-3 py-2.5 md:bg-black/35 md:backdrop-blur-md"
-                      >
-                        <p className="font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
-                          {m.label}
-                        </p>
-                        <p className="mt-1 truncate text-xs font-semibold text-zinc-100">
-                          {m.value}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Card Body */}
-                <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                  <div>
-                    <h3 className="font-display text-2xl font-bold text-white">
-                      {project.title}
-                    </h3>
-                    <p className="mt-1 text-xs font-medium text-violet-300">
-                      {project.tagline}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                      {project.summary}
-                    </p>
-
-                    {/* Tech Stack Pills */}
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {project.stack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 font-mono text-[11px] text-zinc-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-5">
-                    <button
-                      type="button"
-                      onClick={() => setActiveProject(project)}
-                      className="group inline-flex items-center gap-2 text-xs font-semibold text-white transition hover:text-violet-300 cursor-pointer"
-                    >
-                      <Layers className="h-4 w-4 text-violet-400" />
-                      <span>View Case Study</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </button>
-
-                    <div className="flex items-center gap-2">
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-100"
-                        >
-                          <Globe className="h-3.5 w-3.5" />
-                          <span>Live</span>
-                          <ArrowUpRight className="h-3 w-3" />
-                        </a>
-                      )}
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:bg-white/10"
-                      >
-                        <GitHubIcon className="h-3.5 w-3.5" />
-                        <span>Code</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </TiltCard>
-            </motion.div>
-          ))}
-        </div>
       </div>
+
+      {/* Automatic Horizontal Marquee (All) OR Static Grid (Filtered) */}
+      {useMarquee ? (
+        <div className="marquee-viewport group/marquee relative w-full overflow-hidden py-4">
+          {/* Soft Left & Right Edge Fades */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-10 bg-linear-to-r from-[#050507] to-transparent sm:w-28"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-20 w-10 bg-linear-to-l from-[#050507] to-transparent sm:w-28"
+          />
+
+          <div
+            className={cn(
+              'animate-project-marquee flex w-max',
+              (isPaused || Boolean(activeProject)) && 'marquee-paused'
+            )}
+          >
+            {[0, 1].map((dupIndex) => (
+              <div
+                key={dupIndex}
+                aria-hidden={dupIndex === 1}
+                className="flex shrink-0 gap-6 pr-6"
+              >
+                {filtered.map((project) => (
+                  <div
+                    key={`${dupIndex}-${project.id}`}
+                    className="group/card w-[330px] shrink-0 transition-all duration-300 ease-out sm:w-[430px] md:w-[460px] md:group-hover/marquee:opacity-55 md:hover:-translate-y-2 md:hover:scale-[1.02] md:hover:!opacity-100"
+                  >
+                    <ProjectCardContent
+                      project={project}
+                      onOpenCaseStudy={setActiveProject}
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-4 text-center font-mono text-[11px] text-zinc-500">
+            Hover any project to pause &amp; inspect
+          </p>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {filtered.map((project) => (
+              <div
+                key={project.id}
+                className="group/card transition-transform duration-300 hover:-translate-y-1.5"
+              >
+                <ProjectCardContent
+                  project={project}
+                  onOpenCaseStudy={setActiveProject}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Expandable Case Study Modal */}
       <AnimatePresence>

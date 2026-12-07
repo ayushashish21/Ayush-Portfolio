@@ -16,7 +16,7 @@ const ROLES = [
 ];
 
 const HERO_STATS = [
-  { value: '04', label: 'Flagship Full-Stack Apps' },
+  { value: '05', label: 'Flagship Full-Stack Apps' },
   { value: '60 FPS', label: 'Motion & UI Engineering' },
   { value: 'MERN', label: 'Real-Time Socket & REST' },
   { value: 'E2E', label: 'Auth, Payments & Deploy' },

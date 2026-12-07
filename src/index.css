@@ -134,3 +134,29 @@
     backdrop-filter: blur(8px) !important;
   }
 }
+
+/* Infinite horizontal project showcase marquee */
+@keyframes project-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-project-marquee {
+  animation: project-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.marquee-viewport:hover .animate-project-marquee,
+.marquee-paused {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-project-marquee {
+    animation: none;
+  }
+}

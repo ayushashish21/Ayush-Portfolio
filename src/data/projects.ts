@@ -1,4 +1,4 @@
-export type ProjectCategory = 'All' | 'Real-Time' | 'FinTech' | 'Commerce';
+export type ProjectCategory = 'All' | 'AI / RAG' | 'Real-Time' | 'FinTech' | 'Commerce';
 
 export interface Project {
   id: string;
@@ -18,6 +18,32 @@ export interface Project {
 }
 
 export const PROJECTS: Project[] = [
+  {
+    id: 'sourcelens',
+    title: 'SourceLens',
+    tagline: 'Full-Stack PDF & GitHub RAG Knowledge Workspace',
+    category: 'AI / RAG',
+    year: '2026',
+    accentFrom: 'from-rose-500/25',
+    accentTo: 'to-violet-500/20',
+    badgeText: 'AI + Vector RAG',
+    summary:
+      'A full-stack retrieval-augmented generation workspace that ingests PDFs and GitHub repositories into MongoDB Atlas Vector Search for fast, grounded, citation-backed AI answers.',
+    highlights: [
+      'Ingests uploaded PDFs and live GitHub repositories with chunking and batched vector embeddings.',
+      'MongoDB Atlas Vector Search retrieval pipeline paired with Gemini LLM for context-aware Q&A.',
+      'Persistent MongoDB file storage with an editorial cream-and-ink UI and split-curtain transitions.',
+      'Dockerized Node/Express backend deployed on Render with a responsive React + Vite client.',
+    ],
+    stack: ['React', 'TypeScript', 'Node.js', 'Express', 'MongoDB Vector Search', 'Gemini API', 'Docker'],
+    githubUrl: 'https://github.com/ayushashish21/SourceLens',
+    liveUrl: 'https://sourcelens-2erk.onrender.com',
+    metrics: [
+      { label: 'Engine', value: 'Atlas Vector RAG' },
+      { label: 'Sources', value: 'PDFs & GitHub' },
+      { label: 'Deploy', value: 'Docker + Render' },
+    ],
+  },
   {
     id: 'tulsi-and-clay',
     title: 'Tulsi & Clay',
